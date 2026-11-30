@@ -8,6 +8,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum StatusLeitura {
+  QUERO_LER
+  LENDO
+  CONCLUIDO
+  ABANDONADO
+}
+
 model User {
   id        Int        @id @default(autoincrement())
   name      String
@@ -22,6 +29,9 @@ model Favorite {
   mangaId   String
   title     String
   coverUrl  String?
+  status      StatusLeitura @default(QUERO_LER)
+  rating      Int?
+  lastChapter String?
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
