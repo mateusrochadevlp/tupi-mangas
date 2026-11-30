@@ -1,9 +1,5 @@
-# dependencies
-node_modules/
-
 # Expo
 .expo/
-dist/
 web-build/
 expo-env.d.ts
 
@@ -15,6 +11,7 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+*.pem
 /ios
 /android
 
@@ -25,14 +22,3 @@ expo-env.d.ts
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-
-# macOS
-.DS_Store
-*.pem
-
-# variáveis de ambiente (o .env.example continua no repositório)
-.env
-.env*.local
-
-# typescript
-*.tsbuildinfo

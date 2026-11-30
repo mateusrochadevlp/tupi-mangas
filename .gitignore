@@ -1,14 +1,14 @@
 # dependências e build
-node_modules
-dist
+node_modules/
+dist/
 
 # variáveis de ambiente (nunca subir senhas)
 .env
 .env.*
 !.env.example
 
-# gerado pelo Prisma (recrie com `npx prisma generate`)
-src/generated
+# typescript
+*.tsbuildinfo
 
 # sistema e editor
 .DS_Store
