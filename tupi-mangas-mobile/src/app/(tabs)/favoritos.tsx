@@ -1,27 +1,23 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cores } from '../../lib/cores';
+import { rotuloStatus, type Favorito } from '../../lib/favoritos';
 import { useCarregar } from '../../hooks/useCarregar';
 import Topo from '../../components/Topo';
 import Carregando from '../../components/Carregando';
 import Capa from '../../components/Capa';
 import Erro from '../../components/Erro';
-
-type Favorito = {
-  id: number;
-  mangaId: string;
-  title: string;
-  coverUrl: string | null;
-};
+import EditarFavorito from '../../components/EditarFavorito';
 
 export default function Favoritos() {
   const { token } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [editando, setEditando] = useState<Favorito | null>(null);
   const { dados, setDados, carregando, erro, recarregar, atualizar } = useCarregar<Favorito[]>(
     '/favoritos',
     { token, automatico: false }
@@ -50,6 +46,12 @@ export default function Favoritos() {
     }
   }
 
+  // troca o item editado na lista, sem precisar recarregar
+  function aoSalvar(atualizado: Favorito) {
+    setDados((atual) => atual?.map((f) => (f.id === atualizado.id ? atualizado : f)) ?? null);
+    setEditando(null);
+  }
+
   return (
     <View style={[s.tela, { paddingTop: insets.top + 8 }]}>
       <Topo titulo="Meus favoritos" />
@@ -72,14 +74,41 @@ export default function Favoritos() {
               }
             >
               <Capa uri={item.coverUrl} largura={56} raio={6} />
-              <Text style={s.nome} numberOfLines={2}>{item.title}</Text>
-              <Pressable onPress={() => confirmarRemocao(item)} hitSlop={8}>
-                <Text style={s.remover}>Remover</Text>
-              </Pressable>
+
+              <View style={s.info}>
+                <Text style={s.nome} numberOfLines={2}>{item.title}</Text>
+                <View style={s.meta}>
+                  <View style={s.chip}>
+                    <Text style={s.chipTexto}>{rotuloStatus(item.status)}</Text>
+                  </View>
+                  <Text style={s.metaTexto}>{item.rating ? `Nota ${item.rating}` : 'Sem nota'}</Text>
+                </View>
+                {item.lastChapter ? (
+                  <Text style={s.metaTexto} numberOfLines={1}>Parou em {item.lastChapter}</Text>
+                ) : null}
+              </View>
+
+              <View style={s.acoes}>
+                <Pressable onPress={() => setEditando(item)} hitSlop={8}>
+                  <Text style={s.editar}>Editar</Text>
+                </Pressable>
+                <Pressable onPress={() => confirmarRemocao(item)} hitSlop={8}>
+                  <Text style={s.remover}>Remover</Text>
+                </Pressable>
+              </View>
             </Pressable>
           )}
         />
       )}
+
+      {editando ? (
+        <EditarFavorito
+          key={editando.id}
+          favorito={editando}
+          aoFechar={() => setEditando(null)}
+          aoSalvar={aoSalvar}
+        />
+      ) : null}
     </View>
   );
 }
@@ -91,6 +120,13 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.borda,
   },
-  nome: { flex: 1, fontSize: 15, fontWeight: '600', color: cores.texto },
+  info: { flex: 1, gap: 4 },
+  nome: { fontSize: 15, fontWeight: '600', color: cores.texto },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  chip: { backgroundColor: cores.chip, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 2 },
+  chipTexto: { color: cores.destaque, fontSize: 12, fontWeight: '600' },
+  metaTexto: { color: cores.textoSuave, fontSize: 12 },
+  acoes: { alignItems: 'flex-end', gap: 10 },
+  editar: { color: cores.destaque, fontWeight: '600', fontSize: 14 },
   remover: { color: cores.erro, fontWeight: '600', fontSize: 14 },
 });
