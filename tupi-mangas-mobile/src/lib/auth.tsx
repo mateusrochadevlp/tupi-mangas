@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { api } from './api';
+import { api, definirAoSessaoInvalida } from './api';
 
 type Usuario = { id: number; name: string; email: string };
 
@@ -34,6 +34,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setCarregando(false);
       }
     })();
+  }, []);
+
+  // se a API recusar o token (expirado), sai sozinho
+  useEffect(() => {
+    definirAoSessaoInvalida(sair);
+    return () => definirAoSessaoInvalida(null);
   }, []);
 
   async function entrar(email: string, senha: string) {
